@@ -61,6 +61,9 @@ public class SchemaDAOImpl extends GeneralDAOImpl implements ISchemaDAO {
     /** Logger. */
     private static final Logger LOGGER = LoggerFactory.getLogger(SchemaDAOImpl.class);
 
+    /** The columns the schema search can be sorted by: the sortable columns of the search page. */
+    static final Set<String> SEARCH_SORT_COLUMNS = Set.of("NAME_ATTR", "SS_NAME_ATTR");
+
     /** */
     private static final String REPLACE_ID_SQL = "update T_SCHEMA set SCHEMA_ID=:substituteId where SCHEMA_ID=:replacedId";
 
@@ -248,6 +251,8 @@ public class SchemaDAOImpl extends GeneralDAOImpl implements ISchemaDAO {
     @Override
     public SchemasResult searchSchemas(SchemaFilter searchFilter) {
 
+        String sortProperty = checkedSortProperty(searchFilter, SEARCH_SORT_COLUMNS);
+
         int nameAttrId = getNameAttributeId();
 
         StringBuilder sql =
@@ -318,8 +323,8 @@ public class SchemaDAOImpl extends GeneralDAOImpl implements ISchemaDAO {
         }
 
         // Sorting
-        if (StringUtils.isNotEmpty(searchFilter.getSortProperty())) {
-            sql.append("order by ").append(searchFilter.getSortProperty());
+        if (StringUtils.isNotEmpty(sortProperty)) {
+            sql.append("order by ").append(sortProperty);
             if (SortOrderEnum.ASCENDING.equals(searchFilter.getSortOrder())) {
                 sql.append(" asc ");
             } else {

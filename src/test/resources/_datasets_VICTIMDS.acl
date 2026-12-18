@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<acl description="/datasets/VICTIMDS">
+<entries>
+<entry type="object">
+<principal id="victimowner" type="user"/>
+<permissions>
+<permission id="u"/>
+</permissions>
+</entry>
+</entries>
+</acl>

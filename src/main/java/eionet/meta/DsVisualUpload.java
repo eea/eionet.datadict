@@ -25,7 +25,9 @@ import org.apache.commons.io.IOUtils;
 import eionet.meta.savers.DatasetHandler;
 import eionet.util.Props;
 import eionet.util.PropsIF;
+import eionet.util.SafeUrlOpener;
 import eionet.util.SecurityUtil;
+import eionet.util.UnsafeUrlException;
 import eionet.util.Util;
 import eionet.util.sql.ConnectionUtil;
 import eionet.util.sql.SQL;
@@ -315,7 +317,7 @@ public class DsVisualUpload extends HttpServlet {
         InputStream input = null;
         OutputStream output = null;
         try {
-            input = url.openStream();
+            input = SafeUrlOpener.open(urlString);
             output = new FileOutputStream(tempFile);
             IOUtils.copy(input, output);
 
@@ -328,6 +330,8 @@ public class DsVisualUpload extends HttpServlet {
             if (!success) {
                 throw new ServletException("Failed to rename " + tempFile + " to " + destFile);
             }
+        } catch (UnsafeUrlException e) {
+            throw new ServletException("This URL cannot be used: " + e.getMessage(), e);
         } catch (IOException e) {
             throw new ServletException(e.toString(), e);
         } finally {

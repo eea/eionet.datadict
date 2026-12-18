@@ -65,9 +65,9 @@ public class DocUploadTestIT extends DDDatabaseTestCase {
         expectLastCall().atLeastOnce();
         expect(request.getSession()).andReturn(httpSession);
         expect(httpSession.getId()).andReturn(null);
-        expect(request.getParameter("idf")).andReturn("CDDA");
-        // ds_id seems to only be used for ACL check. Can easily be spoofed
-        expect(request.getParameter("ds_id")).andReturn(ds_id);
+        // the permission is checked against the dataset found by ds_id (read in the guard and again by doPost);
+        // the client-supplied idf is no longer used (VG-033)
+        expect(request.getParameter("ds_id")).andReturn(ds_id).times(2);
         expect(request.getParameter("title")).andReturn(title);
 
         String filename = this.getClass().getClassLoader().getResource(Seed.HLP).getFile();
@@ -140,13 +140,15 @@ public class DocUploadTestIT extends DDDatabaseTestCase {
         request.setCharacterEncoding("UTF-8");
         expect(request.getSession()).andReturn(httpSession);
         expect(httpSession.getId()).andReturn(null);
-        expect(request.getParameter("idf")).andReturn("CDDA");
-        expect(request.getParameter("ds_id")).andReturn(ds_id);
+        expect(request.getParameter("ds_id")).andReturn(ds_id).times(2);
         expect(request.getContextPath()).andReturn("/");
 
-        String absPath = DocUpload.getAbsFilePath(getClass().getClassLoader().getResource(Seed.HLP).getFile());
-        String legalizedAbsPath = DocUpload.legalizePath(absPath);
-        String filePathMd5 = Util.digestHexDec(legalizedAbsPath, "MD5");
+        // every upload is stored in a folder of its own (VG-034), so the locator is read from the document row
+        QueryDataSet locatorQuery = new QueryDataSet(getConnection());
+        locatorQuery.addTable("DOC", "select * from DOC where OWNER_TYPE='dst' and OWNER_ID=" + ds_id);
+        ITable uploaded = locatorQuery.getTable("DOC");
+        TestCase.assertEquals("Expected exactly one uploaded document", 1, uploaded.getRowCount());
+        String filePathMd5 = uploaded.getValue(0, "MD5_PATH").toString();
         expect(request.getParameter("delete")).andReturn(filePathMd5);
 
         // this is what expect for the httpSession

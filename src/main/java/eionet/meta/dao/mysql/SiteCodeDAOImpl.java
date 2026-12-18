@@ -62,6 +62,13 @@ import eionet.meta.service.data.SiteCodeResult;
 public class SiteCodeDAOImpl extends GeneralDAOImpl implements ISiteCodeDAO {
 
     /**
+     * The columns the site code search can be sorted by: the sortable columns of the site codes page, and the
+     * concept id.
+     */
+    static final Set<String> SEARCH_SORT_COLUMNS = Set.of("identifier", "label", "status", "cc_iso2",
+            "date_allocated", "user_allocated", "initial_site_name", "vc.VOCABULARY_CONCEPT_ID");
+
+    /**
      * {@inheritDoc}
      */
     /** Data element DAO. */
@@ -101,6 +108,8 @@ public class SiteCodeDAOImpl extends GeneralDAOImpl implements ISiteCodeDAO {
      * @return a pair where left is the total number of site codes and right is the site code list
      */
     public Pair<Integer, List<SiteCode>> createQueryAndRetrieveSiteCodes(SiteCodeFilter filter, Map<String, Integer> elementMap) throws Exception {
+        String sortProperty = checkedSortProperty(filter, SEARCH_SORT_COLUMNS);
+
         StopWatch timer = new StopWatch();
         timer.start();
 
@@ -181,11 +190,11 @@ public class SiteCodeDAOImpl extends GeneralDAOImpl implements ISiteCodeDAO {
         sql.append(sqlWhereClause);
 
         // sorting
-        if (StringUtils.isNotEmpty(filter.getSortProperty())) {
-            if (filter.getSortProperty().equals("identifier")) {
+        if (StringUtils.isNotEmpty(sortProperty)) {
+            if (sortProperty.equals("identifier")) {
                 sql.append("order by vc.IDENTIFIER + 0");
             } else {
-                sql.append("order by " + filter.getSortProperty());
+                sql.append("order by " + sortProperty);
             }
             if (SortOrderEnum.ASCENDING.equals(filter.getSortOrder())) {
                 sql.append(" ASC ");

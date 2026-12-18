@@ -8,6 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.LinkedHashMap;
+import java.util.UUID;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
@@ -66,9 +67,6 @@ public class DocUpload extends HttpServlet {
             guard(req);
 
             String dstID = req.getParameter(REQPAR_DSID);
-            if (Util.isEmpty(dstID)) {
-                throw new ServletException("Missing " + REQPAR_DSID + " request parameter!");
-            }
 
             String del = req.getParameter(REQPAR_DELETE);
             if (!Util.isEmpty(del)) {
@@ -82,9 +80,17 @@ public class DocUpload extends HttpServlet {
                 throw new ServletException("Missing property: " + PropsIF.DOC_PATH);
             }
 
-            File file = new File(getAbsFilePath(req.getParameter(REQPAR_FILE)));
-            HttpUploader.upload(req, file);
-            save(dstID, file, req.getParameter(REQPAR_TITLE));
+            File file = newUploadTarget(req.getParameter(REQPAR_FILE));
+            boolean saved = false;
+            try {
+                HttpUploader.upload(req, file);
+                save(dstID, file, req.getParameter(REQPAR_TITLE));
+                saved = true;
+            } finally {
+                if (!saved) {
+                    removeUpload(file); // do not leave an orphan file behind when the upload or the DB insert fails
+                }
+            }
             res.sendRedirect(req.getContextPath() + "/datasets/" + dstID);
         } catch (Exception e) {
             if (e instanceof SQLException) {
@@ -115,6 +121,52 @@ public class DocUpload extends HttpServlet {
     }
 
     /**
+     * Returns the file where a new upload is to be stored. Every upload gets a new, unique sub-folder under the documents
+     * folder, so an upload can never replace a file that already exists, whatever name the client chose. The file inside
+     * keeps the client's file name (without any directory part), because that is the name seen when downloading.
+     *
+     * @param submittedFilePath the file name or path as submitted by the client
+     * @return the (not yet existing) file to write the upload to
+     * @throws Exception if the name is not usable or the folder cannot be created
+     */
+    static File newUploadTarget(String submittedFilePath) throws Exception {
+
+        String docRoot = Props.getProperty(PropsIF.DOC_PATH);
+        if (Util.isEmpty(docRoot)) {
+            throw new Exception("Missing property: " + PropsIF.DOC_PATH);
+        }
+
+        String name = extractFileName(submittedFilePath);
+        if (name.trim().length() == 0 || ".".equals(name) || "..".equals(name)) {
+            throw new DDException("Invalid file name!");
+        }
+
+        File dir = new File(docRoot, UUID.randomUUID().toString());
+        if (!dir.mkdirs()) {
+            throw new Exception("Could not create the folder for the upload!");
+        }
+        return new File(dir, name);
+    }
+
+    /**
+     * Deletes an upload's file and the folder made for it, if that is empty.
+     *
+     * @param file the stored file
+     */
+    private static void removeUpload(File file) {
+        if (file == null) {
+            return;
+        }
+        file.delete();
+        File dir = file.getParentFile();
+        File docRoot = new File(Props.getProperty(PropsIF.DOC_PATH));
+        // only ever remove a folder that is directly under the documents folder (files from before VG-034 live in it directly)
+        if (dir != null && dir.getParentFile() != null && dir.getParentFile().getAbsoluteFile().equals(docRoot.getAbsoluteFile())) {
+            dir.delete(); // succeeds only when empty
+        }
+    }
+
+    /**
      * Removes the directory structure from a file path.
      *
      * @param submittedFilePath
@@ -140,6 +192,11 @@ public class DocUpload extends HttpServlet {
     }
 
     /**
+     * Checks that the user is logged in and may update the dataset that is going to be changed. The dataset is the one given
+     * by the "ds_id" request parameter, and its identifier is read from the database. The client-supplied "idf" parameter is
+     * deliberately not used for the permission check: it is not tied to "ds_id", so it could name a dataset the user may
+     * update while "ds_id" points to someone else's dataset.
+     *
      * @param req
      * @throws Exception
      */
@@ -149,13 +206,46 @@ public class DocUpload extends HttpServlet {
             throw new Exception("Not authenticated!");
         }
 
-        String idf = req.getParameter(REQPAR_IDF);
-        if (Util.isEmpty(idf)) {
-            throw new Exception("Missing " + REQPAR_IDF + " request parameter!");
+        String dstID = req.getParameter(REQPAR_DSID);
+        if (Util.isEmpty(dstID)) {
+            throw new ServletException("Missing " + REQPAR_DSID + " request parameter!");
         }
 
-        if (!SecurityUtil.hasPerm(user, "/datasets/" + idf, "u")) {
+        String identifier = getDatasetIdentifier(dstID);
+        if (Util.isEmpty(identifier) || !SecurityUtil.hasPerm(user, "/datasets/" + identifier, "u")) {
             throw new Exception("Not permitted!");
+        }
+    }
+
+    /**
+     * Returns the identifier of the dataset with the given numeric id, or null if there is no such dataset.
+     *
+     * @param dstID the dataset id as submitted by the client
+     * @return identifier or null
+     * @throws DDConnectionException
+     * @throws SQLException
+     */
+    private String getDatasetIdentifier(String dstID) throws DDConnectionException, SQLException {
+
+        int id;
+        try {
+            id = Integer.parseInt(dstID);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+
+        openConnection();
+        ResultSet rs = null;
+        PreparedStatement stmt = null;
+        try {
+            INParameters inParams = new INParameters();
+            stmt = SQL.preparedStatement("select IDENTIFIER from DATASET where DATASET_ID=" + inParams.add(id, Types.INTEGER),
+                    inParams, conn);
+            rs = stmt.executeQuery();
+            return rs.next() ? rs.getString("IDENTIFIER") : null;
+        } finally {
+            SQL.close(rs);
+            SQL.close(stmt);
         }
     }
 
@@ -227,7 +317,7 @@ public class DocUpload extends HttpServlet {
             if (rs.next() && rs.getInt(1) == 0) {
                 File file = new File(absPath);
                 if (file.exists() && !file.isDirectory()) {
-                    file.delete();
+                    removeUpload(file);
                 }
             }
         } finally {

@@ -35,12 +35,15 @@ public class DocDownload extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
 
         try {
-            //guard(req);
-
             mimeType = "application/octet-stream";
             String absPath = getAbsPath(req);
             if (Util.isEmpty(absPath))
                 throw new Exception("Failed to get the file path from db!");
+
+            if (!mayDownload(req)) {
+                res.sendError(HttpServletResponse.SC_FORBIDDEN, "Log in to download this document.");
+                return;
+            }
 
             File file = new File(absPath);
             if (!file.exists() || file.isDirectory())
@@ -159,14 +162,36 @@ public class DocDownload extends HttpServlet {
     }
 
     /**
+     * Tells whether the caller may download the requested document. The rule is the one of the dataset page
+     * (dataset.jsp): a logged-in user sees every dataset, a visitor without login sees only checked-in datasets
+     * in status Recorded or Released. So a visitor gets a document only if such a dataset has it.
      *
-     * @param req
-     * @throws Exception
+     * @param req the request, with the document in parameter {@link #REQPAR_FILE}
+     * @return true if the document may be sent to the caller
+     * @throws Exception if the database cannot be read
      */
-    private void guard(HttpServletRequest req) throws Exception {
-        DDUser user = SecurityUtil.getUser(req);
-        if (user == null)
-            throw new Exception("Not authenticated!");
+    private boolean mayDownload(HttpServletRequest req) throws Exception {
+
+        if (SecurityUtil.getUser(req) != null) {
+            return true;
+        }
+
+        openConnection();
+        INParameters inParams = new INParameters();
+        String q = "select count(*) from DOC, DATASET where DOC.MD5_PATH=" + inParams.add(req.getParameter(REQPAR_FILE))
+                + " and DOC.OWNER_TYPE='dst' and DATASET.DATASET_ID=DOC.OWNER_ID"
+                + " and DATASET.WORKING_COPY='N' and DATASET.REG_STATUS in ('Recorded', 'Released')";
+
+        ResultSet rs = null;
+        PreparedStatement stmt = null;
+        try {
+            stmt = SQL.preparedStatement(q, inParams, conn);
+            rs = stmt.executeQuery();
+            return rs.next() && rs.getInt(1) > 0;
+        } finally {
+            SQL.close(rs);
+            SQL.close(stmt);
+        }
     }
 
     /**

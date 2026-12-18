@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<dataset>
+  <!-- two datasets: the attacker may update ATTACKERDS only, victimowner may update VICTIMDS only -->
+  <DATASET DATASET_ID="101" IDENTIFIER="ATTACKERDS" SHORT_NAME="attacker ds" REG_STATUS="Released" WORKING_COPY="N" VERSION="1" />
+  <DATASET DATASET_ID="102" IDENTIFIER="VICTIMDS" SHORT_NAME="victim ds" REG_STATUS="Released" WORKING_COPY="N" VERSION="1" />
+  <!-- the victim dataset already has an attachment -->
+  <DOC OWNER_ID="102" OWNER_TYPE="dst" MD5_PATH="0123456789abcdef0123456789abcdef"
+       ABS_PATH="/tmp/victim-attachment.txt" TITLE="Victim attachment" />
+</dataset>

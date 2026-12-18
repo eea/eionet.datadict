@@ -60,6 +60,12 @@ public class SchemaSetDAOImpl extends GeneralDAOImpl implements ISchemaSetDAO {
     /** Logger. */
     private static final Logger LOGGER = LoggerFactory.getLogger(SchemaSetDAOImpl.class);
 
+    /**
+     * The columns the schema set search can be sorted by: the sortable columns of the search page, and the
+     * modification date that the released items page sorts by.
+     */
+    static final Set<String> SEARCH_SORT_COLUMNS = Set.of("NAME_ATTR", "reg_status", "DATE_MODIFIED");
+
     /** */
     private static final String GET_SCHEMA_MAPPINGS_SQL =
             "select SCHEMA1.SCHEMA_ID as ID1, SCHEMA2.SCHEMA_ID as ID2 "
@@ -94,6 +100,8 @@ public class SchemaSetDAOImpl extends GeneralDAOImpl implements ISchemaSetDAO {
      */
     @Override
     public SchemaSetsResult searchSchemaSets(SchemaSetFilter searchFilter) {
+
+        String sortProperty = checkedSortProperty(searchFilter, SEARCH_SORT_COLUMNS);
 
         int nameAttrId = getNameAttributeId();
 
@@ -153,8 +161,8 @@ public class SchemaSetDAOImpl extends GeneralDAOImpl implements ISchemaSetDAO {
         }
 
         // Sorting
-        if (StringUtils.isNotEmpty(searchFilter.getSortProperty())) {
-            sql.append("ORDER BY ").append(searchFilter.getSortProperty());
+        if (StringUtils.isNotEmpty(sortProperty)) {
+            sql.append("ORDER BY ").append(sortProperty);
             if (SortOrderEnum.ASCENDING.equals(searchFilter.getSortOrder())) {
                 sql.append(" ASC ");
             } else {

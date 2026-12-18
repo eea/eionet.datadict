@@ -22,7 +22,9 @@ import com.eteks.awt.PJAToolkit;
 
 import eionet.util.Props;
 import eionet.util.PropsIF;
+import eionet.util.SafeUrlOpener;
 import eionet.util.SecurityUtil;
+import eionet.util.UnsafeUrlException;
 import eionet.util.Util;
 import eionet.util.sql.ConnectionUtil;
 import eionet.util.sql.INParameters;
@@ -190,14 +192,25 @@ public class ImgUpload extends HttpServlet {
                 return;
             }
 
+            // open the URL first, so that a refused URL leaves no empty file behind
+            InputStream urlStream = null;
+            if (sUrl != null) {
+                try {
+                    urlStream = SafeUrlOpener.open(sUrl);
+                } catch (UnsafeUrlException e) {
+                    req.setAttribute("DD_ERR_MSG", "This URL cannot be used: " + e.getMessage());
+                    req.setAttribute("DD_ERR_BACK_LINK", "imgattr.jsp?" + qryStr);
+                    req.getRequestDispatcher("error.jsp").forward(req, res);
+                    return;
+                }
+            }
+
             file.getParentFile().mkdirs();
             RandomAccessFile raFile = new RandomAccessFile(file, "rw");
 
-            // set up the stream to read from and call file writer
-            InputStream in = null;
-            if (sUrl != null) {
-                URL url = new URL(sUrl);
-                writeToFile(raFile, url.openStream());
+            // call file writer
+            if (urlStream != null) {
+                writeToFile(raFile, urlStream);
             } else
                 writeToFile(raFile, req.getInputStream(), boundary);
 

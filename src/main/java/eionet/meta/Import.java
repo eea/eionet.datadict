@@ -24,7 +24,9 @@ import eionet.meta.imp.DatasetImport;
 import eionet.meta.imp.DatasetImportHandler;
 import eionet.util.Props;
 import eionet.util.PropsIF;
+import eionet.util.SafeUrlOpener;
 import eionet.util.SecurityUtil;
+import eionet.util.UnsafeUrlException;
 
 public class Import extends HttpServlet {
 
@@ -140,8 +142,7 @@ public class Import extends HttpServlet {
                 if (sUrl == null) {
                     writeToFile(raFile, req.getInputStream(), boundary);
                 } else {
-                    URL url = new URL(sUrl);
-                    writeToFile(raFile, url.openStream());
+                    writeToFile(raFile, SafeUrlOpener.open(sUrl));
                 }
 
                 // parse the file
@@ -167,6 +168,11 @@ public class Import extends HttpServlet {
                 } else {
                     throw new Exception(handler.getErrorBuff().toString());
                 }
+            } catch (UnsafeUrlException e) {
+                LOGGER.warn("Import from URL refused: " + e.getMessage());
+                file.delete();
+                forwardToErrorPage(req, res, "This URL cannot be used for import: " + e.getMessage());
+                return;
             } catch (Exception e) {
                 LOGGER.error(e.getMessage(), e);
                 file.delete();
