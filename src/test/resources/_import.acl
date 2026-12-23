@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<acl description="/import">
+<entries>
+<entry type="object">
+<principal id="testUser" type="user"/>
+<permissions>
+<permission id="x"/>
+</permissions>
+</entry>
+</entries>
+</acl>

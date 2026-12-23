@@ -4,6 +4,7 @@ import eionet.datadict.dal.VocabularyDao;
 import eionet.datadict.dal.VocabularySetDao;
 import eionet.datadict.errors.DuplicateResourceException;
 import eionet.datadict.errors.EmptyParameterException;
+import eionet.datadict.errors.IllegalParameterException;
 import eionet.datadict.errors.ResourceNotFoundException;
 import eionet.datadict.model.VocabularySet;
 import eionet.datadict.services.data.VocabularyDataService;
@@ -15,6 +16,7 @@ import eionet.meta.service.IVocabularyService;
 import eionet.meta.service.ServiceException;
 import java.util.ArrayList;
 import java.util.List;
+import eionet.util.Util;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -41,9 +43,13 @@ public class VocabularyDataServiceImpl implements VocabularyDataService {
     @Override
     @Transactional
     public VocabularySet createVocabularySet(VocabularySet vocabularySet)
-            throws EmptyParameterException, DuplicateResourceException {
+            throws EmptyParameterException, DuplicateResourceException, IllegalParameterException {
         if (StringUtils.isBlank(vocabularySet.getIdentifier())) {
             throw new EmptyParameterException("identifier");
+        }
+
+        if (!Util.isSafeVocabularySetIdentifier(vocabularySet.getIdentifier())) {
+            throw new IllegalParameterException("identifier", vocabularySet.getIdentifier());
         }
 
         if (StringUtils.isBlank(vocabularySet.getLabel())) {

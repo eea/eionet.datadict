@@ -54,6 +54,7 @@ public class DocUploadServletIntegrationTestIT extends DDDatabaseTestCase {
         String delete = "";
 
         HashMap<String, String> params = new HashMap<String, String>();
+        params.put("csrfToken", "test-token");
         params.put("ds_id", dstId);
         params.put("idf", dstIdentifier);
         params.put("title", fileTitle);
@@ -73,6 +74,7 @@ public class DocUploadServletIntegrationTestIT extends DDDatabaseTestCase {
         DDUser user = new FakeUser();
         user.authenticate("heinlja", "heinlja");
         invocationContext.getRequest().getSession().setAttribute(SecurityUtil.REMOTEUSER, user);
+        invocationContext.getRequest().getSession().setAttribute("eionet.datadict.csrfToken", "test-token");
         invocationContext.service();
 
         WebResponse servletResponse = invocationContext.getServletResponse();
@@ -123,6 +125,7 @@ public class DocUploadServletIntegrationTestIT extends DDDatabaseTestCase {
         ServletUnitClient client = runner.newClient();
         String urlString = "http://host.ignored.anyway/DocUpload";
         WebRequest webRequest = new PostMethodWebRequest(urlString);
+        webRequest.setParameter("csrfToken", "test-token");
         webRequest.setParameter("ds_id", dstId);
         webRequest.setParameter("idf", "CDDA");
         webRequest.setParameter("delete", filePathMd5);
@@ -133,6 +136,7 @@ public class DocUploadServletIntegrationTestIT extends DDDatabaseTestCase {
         DDUser user = new FakeUser();
         user.authenticate("heinlja", "heinlja");
         invocationContext.getRequest().getSession().setAttribute(SecurityUtil.REMOTEUSER, user);
+        invocationContext.getRequest().getSession().setAttribute("eionet.datadict.csrfToken", "test-token");
         invocationContext.service();
 
         WebResponse servletResponse = invocationContext.getServletResponse();

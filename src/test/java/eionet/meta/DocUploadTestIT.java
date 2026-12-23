@@ -64,6 +64,10 @@ public class DocUploadTestIT extends DDDatabaseTestCase {
         request.setCharacterEncoding("UTF-8");
         expectLastCall().atLeastOnce();
         expect(request.getSession()).andReturn(httpSession);
+        // the token check at the start of doPost (VG-026)
+        expect(request.getSession(false)).andReturn(httpSession);
+        expect(httpSession.getAttribute("eionet.datadict.csrfToken")).andReturn("test-token");
+        expect(request.getParameter("csrfToken")).andReturn("test-token");
         expect(httpSession.getId()).andReturn(null);
         // the permission is checked against the dataset found by ds_id (read in the guard and again by doPost);
         // the client-supplied idf is no longer used (VG-033)
@@ -139,6 +143,10 @@ public class DocUploadTestIT extends DDDatabaseTestCase {
         // This is what we expect for the request object
         request.setCharacterEncoding("UTF-8");
         expect(request.getSession()).andReturn(httpSession);
+        // the token check at the start of doPost (VG-026)
+        expect(request.getSession(false)).andReturn(httpSession);
+        expect(httpSession.getAttribute("eionet.datadict.csrfToken")).andReturn("test-token");
+        expect(request.getParameter("csrfToken")).andReturn("test-token");
         expect(httpSession.getId()).andReturn(null);
         expect(request.getParameter("ds_id")).andReturn(ds_id).times(2);
         expect(request.getContextPath()).andReturn("/");

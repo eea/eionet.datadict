@@ -15,6 +15,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import eionet.util.CsrfToken;
 import eionet.util.HttpUploader;
 import eionet.util.Props;
 import eionet.util.PropsIF;
@@ -51,7 +52,9 @@ public class DocUpload extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res)
     throws ServletException, IOException {
-        doPost(req, res);
+        // A GET can be made by any other web site (a link, an image, a redirect), so it must never change anything.
+        res.setHeader("Allow", "POST");
+        res.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED, "Use POST.");
     }
 
     /* (non-Javadoc)
@@ -62,6 +65,13 @@ public class DocUpload extends HttpServlet {
     throws ServletException, IOException {
 
         req.setCharacterEncoding("UTF-8");
+
+        // Only our own pages know the user's token; a request made by another web site does not carry it.
+        if (!CsrfToken.isValid(req)) {
+            LOGGER.warn("Refused a request without a valid token");
+            res.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid or missing token. Open the dataset page again and retry.");
+            return;
+        }
 
         try {
             guard(req);

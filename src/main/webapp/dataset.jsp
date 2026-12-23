@@ -100,6 +100,8 @@
     String dstIdf = request.getParameter("dataset_idf");
     String ds_id = request.getParameter("ds_id");
     mode = request.getParameter("mode");
+    // md5 of the documents that get a delete form; the forms are written after form1 because forms cannot be nested
+    java.util.List<String> docDeleteMd5 = new java.util.ArrayList<String>();
     if (mode == null || mode.trim().length() == 0) {
         mode = "view";
     }
@@ -1174,7 +1176,8 @@ else if (mode.equals("add"))
                                                             <a rel="nofollow" href="<%=request.getContextPath()%>/DocDownload?file=<%=Util.processForDisplay(md5)%>"><img style="border:0" src="<%=request.getContextPath()%>/images/<%=Util.processForDisplay(icon)%>" width="16" height="16" alt="icon"/><%=Util.processForDisplay(title)%></a>
                                                             <%
                                                             if (user!=null && SecurityUtil.hasPerm(user, "/datasets/" + dataset.getIdentifier(), "u")) {
-                                                                %><a  href="<%=request.getContextPath()%>/DocUpload?ds_id=<%=ds_id%>&amp;delete=<%=Util.processForDisplay(md5)%>&amp;idf=<%=Util.processForDisplay(dataset.getIdentifier())%>"><img style="border:0" src="<%=request.getContextPath()%>/images/delete.gif" width="14" height="14"/></a><%
+                                                                docDeleteMd5.add(md5);
+                                                                %><input type="image" form="docDelete<%=docDeleteMd5.size() - 1%>" src="<%=request.getContextPath()%>/images/delete.gif" width="14" height="14" alt="Delete document" title="Delete document" style="border:0"/><%
                                                             }
                                                             %>
                                                         </li>
@@ -1836,6 +1839,18 @@ else if (mode.equals("add"))
                     %>
                 </div>
             </form>
+            <%
+            for (int di = 0; di < docDeleteMd5.size(); di++) {
+                %>
+                <form id="docDelete<%=di%>" method="post" action="<%=request.getContextPath()%>/DocUpload" style="display:none">
+                    <input type="hidden" name="ds_id" value="<%=ds_id%>"/>
+                    <input type="hidden" name="delete" value="<%=Util.processForDisplay(docDeleteMd5.get(di))%>"/>
+                    <input type="hidden" name="idf" value="<%=Util.processForDisplay(dataset.getIdentifier())%>"/>
+                    <input type="hidden" name="csrfToken" value="<%=eionet.util.CsrfToken.getToken(session)%>"/>
+                </form>
+                <%
+            }
+            %>
 
             </div> <!-- workarea -->
             </div> <!-- container -->

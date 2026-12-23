@@ -383,7 +383,7 @@
             <display:table name="actionBean.vocabularies.list" class="results" id="item" pagesize="20"
                            requestURI="/vocabularyconcept/${actionBean.vocabularyFolder.folderName}/${actionBean.vocabularyFolder.identifier}/${actionBean.vocabularyConcept.identifier}/searchVocabularies">
                 <display:column title="Vocabulary Set" sortable="true" sortProperty="folderName">
-                    ${item.folderName}
+                    <c:out value="${item.folderName}" />
                 </display:column>
                 <display:column title="Vocabulary" sortable="true" sortProperty="identifier">
                     <stripes:link beanclass="${actionBean['class'].name}" event="searchConcepts" title="Show concepts">

@@ -2,6 +2,7 @@ package eionet.datadict.services.data;
 
 import eionet.datadict.errors.DuplicateResourceException;
 import eionet.datadict.errors.EmptyParameterException;
+import eionet.datadict.errors.IllegalParameterException;
 import eionet.datadict.errors.ResourceNotFoundException;
 import eionet.datadict.model.VocabularySet;
 import eionet.meta.DDUser;
@@ -17,7 +18,7 @@ import java.util.List;
 public interface VocabularyDataService {
 
     VocabularySet createVocabularySet(VocabularySet vocabularySet) 
-            throws EmptyParameterException, DuplicateResourceException;
+            throws EmptyParameterException, DuplicateResourceException, IllegalParameterException;
     
     VocabularyFolder createVocabulary(String vocabularySetIdentifier, VocabularyFolder vocabulary, DDUser creator)
             throws EmptyParameterException, ResourceNotFoundException, DuplicateResourceException;

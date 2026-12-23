@@ -286,6 +286,10 @@ public class VocabularyFoldersActionBean extends AbstractActionBean {
             addGlobalValidationError("Folder identifier is missing");
         }
 
+        if (!StringUtils.isEmpty(folder.getIdentifier()) && !Util.isSafeVocabularySetIdentifier(folder.getIdentifier())) {
+            addGlobalValidationError("Folder identifier must not contain any of the characters / ? % \\ # : < > \" ' &");
+        }
+
         if (StringUtils.isEmpty(folder.getLabel())) {
             addGlobalValidationError("Folder label is missing");
         }

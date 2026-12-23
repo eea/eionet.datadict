@@ -1423,6 +1423,19 @@ public final class Util {
     }
 
     /**
+     * Checks that a vocabulary set identifier can be printed on a page and used in a web address: it passes
+     * {@link #isValidIdentifier(String)} and has none of the characters HTML needs escaped (&lt; &gt; &quot; ' &amp;).
+     * The pages escape the identifier too; this keeps such text out of the database.
+     *
+     * @param identifier
+     *            the identifier to check
+     * @return true if the identifier can be used
+     */
+    public static boolean isSafeVocabularySetIdentifier(String identifier) {
+        return isValidIdentifier(identifier) && !StringUtils.containsAny(identifier, "<>\"'&");
+    }
+
+    /**
      * Format a date object to yyyy-MM-dd HH:mm:ss. Is this format chosen to fit what the database uses?
      *
      * @param date

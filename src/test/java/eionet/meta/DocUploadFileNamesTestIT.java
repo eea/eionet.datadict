@@ -161,7 +161,8 @@ public class DocUploadFileNamesTestIT extends DDDatabaseTestCase {
         try {
             Files.write(body.toPath(), content.getBytes(StandardCharsets.UTF_8));
             Map<String, String> params = new LinkedHashMap<String, String>();
-            params.put("ds_id", dsId);
+            params.put("csrfToken", "test-token");
+        params.put("ds_id", dsId);
             params.put("idf", "ATTACKERDS");
             params.put("title", "VG-034 proof");
             params.put("file", clientFileName);
@@ -173,6 +174,7 @@ public class DocUploadFileNamesTestIT extends DDDatabaseTestCase {
 
     private Outcome delete(String dsId, String md5) throws Exception {
         Map<String, String> params = new LinkedHashMap<String, String>();
+        params.put("csrfToken", "test-token");
         params.put("ds_id", dsId);
         params.put("idf", "ATTACKERDS");
         params.put("delete", md5);
@@ -188,6 +190,7 @@ public class DocUploadFileNamesTestIT extends DDDatabaseTestCase {
         DDUser user = new FakeUser();
         user.authenticate("attacker", "attacker");
         context.getRequest().getSession().setAttribute(SecurityUtil.REMOTEUSER, user);
+        context.getRequest().getSession().setAttribute("eionet.datadict.csrfToken", "test-token");
 
         Outcome outcome = new Outcome();
         try {

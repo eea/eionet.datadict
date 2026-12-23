@@ -109,6 +109,7 @@ public class DocUploadDatasetBindingTestIT extends DDDatabaseTestCase {
 
     private Outcome upload(String userName, String dsId, String idf) throws Exception {
         Map<String, String> params = new LinkedHashMap<String, String>();
+        params.put("csrfToken", "test-token");
         params.put("ds_id", dsId);
         params.put("idf", idf);
         params.put("title", "VG-033 proof");
@@ -119,6 +120,7 @@ public class DocUploadDatasetBindingTestIT extends DDDatabaseTestCase {
 
     private Outcome delete(String userName, String dsId, String idf, String md5) throws Exception {
         Map<String, String> params = new LinkedHashMap<String, String>();
+        params.put("csrfToken", "test-token");
         params.put("ds_id", dsId);
         params.put("idf", idf);
         params.put("delete", md5);
@@ -134,6 +136,7 @@ public class DocUploadDatasetBindingTestIT extends DDDatabaseTestCase {
         DDUser user = new FakeUser();
         user.authenticate(userName, userName);
         context.getRequest().getSession().setAttribute(SecurityUtil.REMOTEUSER, user);
+        context.getRequest().getSession().setAttribute("eionet.datadict.csrfToken", "test-token");
 
         Outcome outcome = new Outcome();
         try {

@@ -26,7 +26,7 @@
         <display:table name="${actionBean.vocabularyResult.list}" class="datatable results" id="item" requestURI="/vocabularies/search" pagesize="20">
             <display:setProperty name="basic.msg.empty_list" value="<p class='not-found'>No vocabularies found.</p>" />
             <display:column title="Vocabulary Set" sortable="true" sortProperty="folderName">
-                ${item.folderName}
+                <c:out value="${item.folderName}" />
             </display:column>
             <display:column title="Vocabulary" sortable="true" sortProperty="label">
                 <c:choose>

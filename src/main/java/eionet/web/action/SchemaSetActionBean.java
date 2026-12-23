@@ -191,6 +191,7 @@ public class SchemaSetActionBean extends AbstractActionBean {
     public Resolution save() throws ServiceException {
         Thread.currentThread().setName("SAVE-SCHEMASET");
         ActionMethodUtils.setLogParameters(getContext());
+        requireOwnerOfStoredWorkingCopy();
         schemaService.updateSchemaSet(schemaSet, getSaveAttributeValues(), getUserName());
         addSystemMessage("Schema set successfully updated!");
 
@@ -207,10 +208,25 @@ public class SchemaSetActionBean extends AbstractActionBean {
     public Resolution saveAndClose() throws ServiceException {
         Thread.currentThread().setName("SAVE-AND-CLOSE-SCHEMASET");
         ActionMethodUtils.setLogParameters(getContext());
+        requireOwnerOfStoredWorkingCopy();
         schemaService.updateSchemaSet(schemaSet, getSaveAttributeValues(), getUserName());
         addSystemMessage("Schema set successfully updated!");
         return new RedirectResolution(getClass()).addParameter("schemaSet.identifier", schemaSet.getIdentifier()).addParameter(
                 "workingCopy", true);
+    }
+
+    /**
+     * Refuses the request unless the caller is logged in and owns the stored working copy of the schema set. The stored row is
+     * read from the database: the values bound from the request must not decide who may change it.
+     *
+     * @throws ServiceException
+     *             if the caller may not change the schema set
+     */
+    private void requireOwnerOfStoredWorkingCopy() throws ServiceException {
+        SchemaSet stored = (schemaSet == null || schemaSet.getId() <= 0) ? null : schemaService.getSchemaSet(schemaSet.getId());
+        if (!isUserLoggedIn() || stored == null || !stored.isWorkingCopyOf(getUserName())) {
+            throw new ServiceException("A schema set can only be changed by the owner of its working copy!");
+        }
     }
 
     /**
