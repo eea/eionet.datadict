@@ -2,6 +2,7 @@ package eionet.web.action;
 
 import eionet.datadict.errors.DuplicateResourceException;
 import eionet.datadict.errors.EmptyParameterException;
+import eionet.datadict.errors.IllegalParameterException;
 import eionet.datadict.errors.UserAuthenticationException;
 import eionet.datadict.model.VocabularySet;
 import eionet.datadict.services.auth.WebApiAuthInfoService;
@@ -52,6 +53,9 @@ public class VocabularySetApiActionBean extends AbstractActionBean {
         try {
             created = this.vocabularyDataService.createVocabularySet(vocabularySet);
         } catch (EmptyParameterException ex) {
+            LOGGER.info(ex.getMessage(), ex);
+            return super.createErrorResolutionWithoutRedirect(ErrorActionBean.ErrorType.INVALID_INPUT, ex.getMessage(), ErrorActionBean.RETURN_ERROR_EVENT);
+        } catch (IllegalParameterException ex) {
             LOGGER.info(ex.getMessage(), ex);
             return super.createErrorResolutionWithoutRedirect(ErrorActionBean.ErrorType.INVALID_INPUT, ex.getMessage(), ErrorActionBean.RETURN_ERROR_EVENT);
         } catch (DuplicateResourceException ex) {

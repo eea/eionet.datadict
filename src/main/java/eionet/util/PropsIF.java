@@ -70,6 +70,9 @@ public interface PropsIF {
     String TEMP_FILE_PATH = "general.temp-file-path";
     String DOC_PATH = "general.doc-path";
 
+    /** Hosts that URL-based imports may fetch even if they resolve to an internal address (VG-037). Empty = check off. */
+    String INTERNAL_HOSTS_WHITELIST = "general.internal-hosts-whitelist";
+
     /** */
     String SCREEN_NAME = "documentation.screen-name";
 

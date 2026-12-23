@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<acl description="/datasets/ATTACKERDS">
+<entries>
+<entry type="object">
+<principal id="attacker" type="user"/>
+<permissions>
+<permission id="u"/>
+</permissions>
+</entry>
+</entries>
+</acl>

@@ -1,4 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <local-users>
-	<user username="qarvidx" password="sdyi782" fullname="Ander Lillethun"/>
+	<!-- Example users for a developer or test machine. They are switched off, because their passwords are
+	     public in the source code. To use one, remove the comment marks around its line. -->
 </local-users>

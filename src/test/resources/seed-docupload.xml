@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <dataset>
+<!-- DocUpload looks the dataset up by id to find out which permission to check -->
+  <DATASET DATASET_ID="23" IDENTIFIER="CDDA" SHORT_NAME="CDDA" REG_STATUS="Released" WORKING_COPY="N" VERSION="1" />
 <!-- seed the DOC table -->
   <DOC OWNER_ID="27" OWNER_TYPE="dst"
     MD5_PATH="ac377ae1430ee2ea3e7dec72317d3a95" ABS_PATH="/tmp/nosuchfile.txt"

@@ -92,6 +92,10 @@ public class SchemaActionBean extends AbstractActionBean {
     /** Indicates that a working copy is being viewed if true. */
     private boolean workingCopy;
 
+    /** Events that change or delete a schema; each needs the owner of the working copy. */
+    private static final java.util.Set<String> CHANGING_EVENTS = java.util.Collections.unmodifiableSet(
+            new java.util.HashSet<String>(java.util.Arrays.asList("save", "saveAndClose", "reupload", "delete")));
+
     /**
      * Handles view action.
      *
@@ -426,7 +430,7 @@ public class SchemaActionBean extends AbstractActionBean {
      * @throws ServiceException
      *
      */
-    @ValidationMethod(on = {"view", "edit", "save", "saveAndClose", "reupload"}, priority = 1)
+    @ValidationMethod(on = {"view", "edit", "save", "saveAndClose", "reupload", "delete"}, priority = 1)
     public void validateViewEditSave() throws ServiceException {
 
         Schema currSchema = null;
@@ -467,6 +471,14 @@ public class SchemaActionBean extends AbstractActionBean {
             throw new ServiceException("A working copy can only be seen and edited by its owner or system administrator!");
         }
 
+        // Events that change or delete the schema need the owner of the working copy, whatever web address was used.
+        if (CHANGING_EVENTS.contains(getContext().getEventName())) {
+            boolean owner = isUserLoggedIn()
+                    && (currSchemaSet != null ? currSchemaSet.isWorkingCopyOf(getUserName()) : currSchema.isWorkingCopyOf(getUserName()));
+            if (!owner) {
+                throw new ServiceException("A schema can only be changed or deleted by the owner of its working copy!");
+            }
+        }
     }
 
     @ValidationMethod(on = {"save", "saveAndClose"}, priority = 2)

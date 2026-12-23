@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<dataset>
+  <!-- loading a schema looks up the "Name" attribute; other tests may have removed it -->
+  <NAMESPACE NAMESPACE_ID="3" SHORT_NAME="dd_attrs" FULL_NAME="ISO11179" DEFINITION="definition"/>
+  <M_ATTRIBUTE M_ATTRIBUTE_ID="1" NAME="Name" OBLIGATION="O" DEFINITION="Name" SHORT_NAME="Name" NAMESPACE_ID="3" DISP_TYPE="text" DISP_ORDER="1" DISP_WHEN="459" DISP_WIDTH="80" DISP_HEIGHT="1" DISP_MULTIPLE="0" INHERIT="0"/>
+  <T_SCHEMA_SET SCHEMA_SET_ID="701" IDENTIFIER="RELEASEDSET" REG_STATUS="Released" WORKING_COPY="0" DATE_MODIFIED="2024-01-01 10:00:00" USER_MODIFIED="someone" STATUS_MODIFIED="2024-01-01 10:00:00" CONTINUITY_ID="cont-701" COMMENT="original"/>
+  <T_SCHEMA_SET SCHEMA_SET_ID="702" IDENTIFIER="WCSET" REG_STATUS="Draft" WORKING_COPY="1" WORKING_USER="owner1" DATE_MODIFIED="2024-01-01 10:00:00" USER_MODIFIED="owner1" STATUS_MODIFIED="2024-01-01 10:00:00" CONTINUITY_ID="cont-702" COMMENT="original"/>
+  <!-- a Released root-level schema, nobody has it checked out -->
+  <T_SCHEMA SCHEMA_ID="7001" FILENAME="released.xsd" REG_STATUS="Released" WORKING_COPY="0" DATE_MODIFIED="2024-01-01 10:00:00" USER_MODIFIED="someone" COMMENT="original" OTHER_DOCUMENT="0" CONTINUITY_ID="cont-7001"/>
+  <!-- a root-level working copy owned by owner1 -->
+  <T_SCHEMA SCHEMA_ID="7002" FILENAME="wc.xsd" REG_STATUS="Draft" WORKING_COPY="1" WORKING_USER="owner1" DATE_MODIFIED="2024-01-01 10:00:00" USER_MODIFIED="owner1" COMMENT="original" OTHER_DOCUMENT="0" CONTINUITY_ID="cont-7002"/>
+  <!-- a schema inside the working copy of a schema set owned by owner1 -->
+  <T_SCHEMA SCHEMA_ID="7003" FILENAME="inset.xsd" SCHEMA_SET_ID="702" REG_STATUS="Draft" WORKING_COPY="0" DATE_MODIFIED="2024-01-01 10:00:00" USER_MODIFIED="owner1" COMMENT="original" OTHER_DOCUMENT="0" CONTINUITY_ID="cont-7003"/>
+</dataset>

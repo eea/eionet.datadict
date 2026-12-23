@@ -29,7 +29,7 @@ if (idf == null || idf.isEmpty()) throw new ServletException("Dataset Identifier
                 return;
             }
             
-            const qryStr = "ds_id=<%=Util.processForDisplay(dstID, true)%>&idf=<%=Util.processForDisplay(idf, true)%>&title=" + document.forms["form1"].elements["title"].value + "&file=" + f;
+            const qryStr = "ds_id=<%=Util.processForDisplay(dstID, true)%>&idf=<%=Util.processForDisplay(idf, true)%>&csrfToken=<%=eionet.util.CsrfToken.getToken(session)%>&title=" + document.forms["form1"].elements["title"].value + "&file=" + f;
             document.forms["form1"].action = document.forms["form1"].action + "?" + encodeURI(qryStr);
             document.forms["form1"].submit();
         }

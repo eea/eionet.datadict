@@ -54,6 +54,7 @@ public class DocUploadServletIntegrationTestIT extends DDDatabaseTestCase {
         String delete = "";
 
         HashMap<String, String> params = new HashMap<String, String>();
+        params.put("csrfToken", "test-token");
         params.put("ds_id", dstId);
         params.put("idf", dstIdentifier);
         params.put("title", fileTitle);
@@ -73,6 +74,7 @@ public class DocUploadServletIntegrationTestIT extends DDDatabaseTestCase {
         DDUser user = new FakeUser();
         user.authenticate("heinlja", "heinlja");
         invocationContext.getRequest().getSession().setAttribute(SecurityUtil.REMOTEUSER, user);
+        invocationContext.getRequest().getSession().setAttribute("eionet.datadict.csrfToken", "test-token");
         invocationContext.service();
 
         WebResponse servletResponse = invocationContext.getServletResponse();
@@ -81,7 +83,9 @@ public class DocUploadServletIntegrationTestIT extends DDDatabaseTestCase {
         int responseCode = servletResponse.getResponseCode();
         assertEquals("Was expecting a redirect from response", HttpServletResponse.SC_MOVED_TEMPORARILY, responseCode);
 
-        File uploadedFile = new File(Props.getRequiredProperty(PropsIF.DOC_PATH), Seed.HLP);
+        // every upload is stored in a folder of its own (VG-034), so find the file through the document row
+        File uploadedFile = new File(findUploadedDocument(dstId).getValue(0, "ABS_PATH").toString());
+        assertEquals(Seed.HLP, uploadedFile.getName());
         assertTrue("Didn't find uploaded file were expected", uploadedFile.exists() && uploadedFile.isFile());
 
         // Verify that there are the expected number of rows in the DOC table now.
@@ -96,15 +100,24 @@ public class DocUploadServletIntegrationTestIT extends DDDatabaseTestCase {
     }
 
     /**
+     * Returns the document row(s) the upload test has added to the given dataset.
+     */
+    private ITable findUploadedDocument(String dstId) throws Exception {
+        QueryDataSet queryDataSet = new QueryDataSet(getConnection());
+        queryDataSet.addTable("DOC", "select * from DOC where OWNER_TYPE='dst' and OWNER_ID=" + dstId);
+        ITable table = queryDataSet.getTable("DOC");
+        assertEquals("Expected exactly one uploaded document", 1, table.getRowCount());
+        return table;
+    }
+
+    /**
      * Convenience method: runs a simple deletion with the given file title and dataset id
      * @param dstId
      * @throws Exception
      */
     private void runSimpleDelete(String dstId) throws Exception {
 
-        String absPath = DocUpload.getAbsFilePath(getClass().getClassLoader().getResource(Seed.HLP).getFile());
-        String legalizedAbsPath = DocUpload.legalizePath(absPath);
-        String filePathMd5 = Util.digestHexDec(legalizedAbsPath, "MD5");
+        String filePathMd5 = findUploadedDocument(dstId).getValue(0, "MD5_PATH").toString();
 
         ServletRunner runner = new ServletRunner();
         runner.registerServlet("DocUpload", DocUpload.class.getName());
@@ -112,6 +125,7 @@ public class DocUploadServletIntegrationTestIT extends DDDatabaseTestCase {
         ServletUnitClient client = runner.newClient();
         String urlString = "http://host.ignored.anyway/DocUpload";
         WebRequest webRequest = new PostMethodWebRequest(urlString);
+        webRequest.setParameter("csrfToken", "test-token");
         webRequest.setParameter("ds_id", dstId);
         webRequest.setParameter("idf", "CDDA");
         webRequest.setParameter("delete", filePathMd5);
@@ -122,6 +136,7 @@ public class DocUploadServletIntegrationTestIT extends DDDatabaseTestCase {
         DDUser user = new FakeUser();
         user.authenticate("heinlja", "heinlja");
         invocationContext.getRequest().getSession().setAttribute(SecurityUtil.REMOTEUSER, user);
+        invocationContext.getRequest().getSession().setAttribute("eionet.datadict.csrfToken", "test-token");
         invocationContext.service();
 
         WebResponse servletResponse = invocationContext.getServletResponse();

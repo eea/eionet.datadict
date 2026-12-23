@@ -931,6 +931,10 @@ public class VocabularyFolderActionBean extends AbstractActionBean {
                 if (!Util.isValidIdentifier(vocabularyFolder.getIdentifier())) {
                     addGlobalValidationError("Folder contains illegal characters (/%?#:\\)");
                 }
+                if (!Util.isSafeVocabularySetIdentifier(folder.getIdentifier())) {
+                    addGlobalValidationError("The new folder's identifier must not contain any of the characters "
+                            + "/ ? % \\ # : < > \" ' &");
+                }
                 if (!vocabularyService.isUniqueFolderIdentifier(folder.getIdentifier(), 0)) {
                     addGlobalValidationError("The new folder's identifier is not unique");
                 }

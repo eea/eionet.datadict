@@ -22,6 +22,7 @@
 package eionet.meta.dao.mysql;
 
 import java.util.Map;
+import java.util.Set;
 
 import javax.annotation.PostConstruct;
 import javax.sql.DataSource;
@@ -35,6 +36,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcDaoSupport;
 import eionet.meta.dao.IGeneralDao;
 import eionet.meta.dao.domain.Attribute;
 import eionet.meta.service.data.IObjectWithDynamicAttrs;
+import eionet.meta.service.data.PagedRequest;
 
 /**
  * General dao.
@@ -63,6 +65,23 @@ public abstract class GeneralDAOImpl extends NamedParameterJdbcDaoSupport implem
      */
     protected int getLastInsertId() {
         return getJdbcTemplate().queryForObject("select last_insert_id()",Integer.class);
+    }
+
+    /**
+     * Returns the sort property of a search request, after checking it. The sort property goes into the SQL text
+     * as it is, so it must be one of the columns the search can be sorted by.
+     *
+     * @param request the search request
+     * @param sortColumns the columns the search can be sorted by
+     * @return the sort property; null or empty when no sorting is asked for
+     * @throws IllegalArgumentException when the sort property is anything else
+     */
+    protected static String checkedSortProperty(PagedRequest request, Set<String> sortColumns) {
+        String sortProperty = request.getSortProperty();
+        if (StringUtils.isNotEmpty(sortProperty) && !sortColumns.contains(sortProperty)) {
+            throw new IllegalArgumentException("Wrong Search parameters. Please try again");
+        }
+        return sortProperty;
     }
 
     /**

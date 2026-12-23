@@ -24,7 +24,9 @@ import eionet.meta.imp.DatasetImport;
 import eionet.meta.imp.DatasetImportHandler;
 import eionet.util.Props;
 import eionet.util.PropsIF;
+import eionet.util.SafeUrlOpener;
 import eionet.util.SecurityUtil;
+import eionet.util.UnsafeUrlException;
 
 public class Import extends HttpServlet {
 
@@ -140,12 +142,16 @@ public class Import extends HttpServlet {
                 if (sUrl == null) {
                     writeToFile(raFile, req.getInputStream(), boundary);
                 } else {
-                    URL url = new URL(sUrl);
-                    writeToFile(raFile, url.openStream());
+                    writeToFile(raFile, SafeUrlOpener.open(sUrl));
                 }
 
                 // parse the file
                 SAXParserFactory factory = SAXParserFactory.newInstance();
+                // VG-036: an import file is plain data; it must not carry a DTD or pull in external entities.
+                factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+                factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+                factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+                factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
                 SAXParser parser = factory.newSAXParser();
                 XMLReader reader = parser.getXMLReader();
                 reader.setContentHandler(handler); // pass our handler to SAX
@@ -167,6 +173,11 @@ public class Import extends HttpServlet {
                 } else {
                     throw new Exception(handler.getErrorBuff().toString());
                 }
+            } catch (UnsafeUrlException e) {
+                LOGGER.warn("Import from URL refused: " + e.getMessage());
+                file.delete();
+                forwardToErrorPage(req, res, "This URL cannot be used for import: " + e.getMessage());
+                return;
             } catch (Exception e) {
                 LOGGER.error(e.getMessage(), e);
                 file.delete();

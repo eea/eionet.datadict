@@ -3,6 +3,7 @@ package eionet.datadict.services.data.impl;
 import eionet.datadict.dal.VocabularyDao;
 import eionet.datadict.dal.VocabularySetDao;
 import eionet.datadict.errors.EmptyParameterException;
+import eionet.datadict.errors.IllegalParameterException;
 import eionet.datadict.model.VocabularySet;
 import eionet.datadict.services.data.VocabularyDataService;
 import eionet.datadict.errors.DuplicateResourceException;
@@ -58,7 +59,7 @@ public class VocabularyDataServiceTestIT {
     }
 
     @Test
-    public void testFailToCreateVocabularySetBecauseOfEmptyIdentifier() throws EmptyParameterException, DuplicateResourceException {
+    public void testFailToCreateVocabularySetBecauseOfEmptyIdentifier() throws EmptyParameterException, DuplicateResourceException, IllegalParameterException {
         VocabularySet vocSet = new VocabularySet();
         try {
             this.vocabularyDataService.createVocabularySet(vocSet);
@@ -70,7 +71,7 @@ public class VocabularyDataServiceTestIT {
     }
 
     @Test
-    public void testFailToCreateVocabularySetBecauseOfEmptyLabel() throws EmptyParameterException, DuplicateResourceException {
+    public void testFailToCreateVocabularySetBecauseOfEmptyLabel() throws EmptyParameterException, DuplicateResourceException, IllegalParameterException {
         VocabularySet vocSet = new VocabularySet();
         vocSet.setIdentifier("someIdentifier");
         try {
@@ -82,7 +83,7 @@ public class VocabularyDataServiceTestIT {
     }
 
     @Test(expected = DuplicateResourceException.class)
-    public void testFailToCreateVocabularySetBecauseOfDuplicate() throws EmptyParameterException, DuplicateResourceException {
+    public void testFailToCreateVocabularySetBecauseOfDuplicate() throws EmptyParameterException, DuplicateResourceException, IllegalParameterException {
         VocabularySet inSet = new VocabularySet();
         inSet.setIdentifier("state");
         inSet.setLabel("enemy");
@@ -91,7 +92,7 @@ public class VocabularyDataServiceTestIT {
     }
 
     @Test
-    public void testCreateVocabularySet() throws EmptyParameterException, DuplicateResourceException {
+    public void testCreateVocabularySet() throws EmptyParameterException, DuplicateResourceException, IllegalParameterException {
         VocabularySet vocSet = new VocabularySet();
         vocSet.setId(1);
         vocSet.setIdentifier("identifier");
