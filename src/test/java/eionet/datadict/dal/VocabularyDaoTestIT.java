@@ -14,7 +14,7 @@ import org.unitils.spring.annotation.SpringBeanByType;
  * @author Vasilis Skiadas<vs@eworx.gr>
  */
 @SpringApplicationContext("mock-spring-context.xml")
-public class VocabularyDaoTestΙΤ extends UnitilsJUnit4 {
+public class VocabularyDaoTestIT extends UnitilsJUnit4 {
 
     @SpringBeanByType
     private VocabularyDao vocabularyDao;
