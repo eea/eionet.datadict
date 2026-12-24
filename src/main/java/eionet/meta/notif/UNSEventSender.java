@@ -374,10 +374,22 @@ public class UNSEventSender {
     }
 
     /**
+     * @return the configured UNS channel name, or null/blank if none is configured.
+     */
+    protected String getChannelName() {
+        return Props.getProperty(Subscriber.PROP_UNS_CHANNEL_NAME);
+    }
+
+    /**
      *
      * @return
      */
     protected boolean isSendingDisabled() {
+
+        // Notifications are switched off entirely when no UNS channel name has been configured.
+        if (StringUtils.isBlank(getChannelName())) {
+            return true;
+        }
 
         String isDisabledStr = Props.getProperty(Subscriber.PROP_UNS_DISABLED);
         boolean isWindows = File.separatorChar == '\\';

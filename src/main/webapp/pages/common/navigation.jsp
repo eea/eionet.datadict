@@ -11,8 +11,7 @@
         if (_user!=null){
             %>
             <li ${currentSection eq 'checkouts' ? 'class="current"' : ''}><a href="${pageContext.request.contextPath}/checkouts">Your checkouts</a></li>
-            <li ${currentSection eq 'administration' ? 'class="current"' : ''}><a href="${pageContext.request.contextPath}/administration">Administration</a></li>
-            <li ${currentSection eq 'subscribe' ? 'class="current"' : ''}><a href="${pageContext.request.contextPath}/subscribe.jsp">Subscribe</a></li><%
+            <li ${currentSection eq 'administration' ? 'class="current"' : ''}><a href="${pageContext.request.contextPath}/administration">Administration</a></li><%
         }
         if (SecurityUtil.userHasPerm(request, "/schemasets", "v") || SecurityUtil.userHasPerm(request, "/schemas", "v")){ %>
           <li ${currentSection eq 'schemas' ? 'class="current"' : ''}><a href="${pageContext.request.contextPath}/schemasets/browse/">Schemas</a></li> <%
