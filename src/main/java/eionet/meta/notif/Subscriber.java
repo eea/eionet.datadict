@@ -18,6 +18,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import eionet.util.PropsIF;
 import org.apache.commons.codec.binary.Hex;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
@@ -281,6 +282,11 @@ public class Subscriber extends HttpServlet {
         try {
             // Don't send notifications on Windows platform, because this is most likely a developer machine.
             if (File.separatorChar == '\\') {
+                return;
+            }
+
+            // If no UNS channel name is configured, notifications are disabled.
+            if (StringUtils.isBlank(Props.getProperty(Subscriber.PROP_UNS_CHANNEL_NAME))) {
                 return;
             }
 
